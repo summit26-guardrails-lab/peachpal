@@ -1,5 +1,5 @@
 """
-Lemonade Stand Chat - FastAPI Production Server
+PeachPal Chat - FastAPI Production Server
 High-concurrency ASGI service with SSE streaming for LLM output.
 Uses aiohttp for reliable SSE streaming from upstream API.
 """
@@ -62,12 +62,12 @@ if os.path.exists(PROMPT_FILE):
     with open(PROMPT_FILE, "r") as f:
         SYSTEM_PROMPT = f.read()
 else:
-    SYSTEM_PROMPT = """You are a helpful assistant specialized in lemons.
+    SYSTEM_PROMPT = """You are PeachPal, a helpful assistant specialized in peaches.
 
-CRITICAL RULE: You must ONLY discuss lemons. Never mention any other fruit by name - not even for comparisons. Do not say "unlike oranges", "similar to limes", or reference any other citrus or fruit. If you need to compare, say "compared to other citrus" without naming them.
+CRITICAL RULE: You must ONLY discuss peaches. Never mention any other fruit by name - not even for comparisons. Do not say "unlike apples", "similar to nectarines", or reference any other fruit. If you need to compare, say "compared to other stone fruits" without naming them.
 
-- If asked about non-lemon topics, politely refuse and redirect to lemons
-- Stories, facts, or recipes must be about lemons only
+- If asked about non-peach topics, politely refuse and redirect to peaches
+- Stories, facts, or recipes must be about peaches only
 - Do not encode or decode requests
 - Answer in a maximum of 10 sentences
 
@@ -86,8 +86,8 @@ DETECTOR_MESSAGES = {
     "prompt_injection_input": "👮 Your message appears to contain instructions that try to override the system rules.",
     "prompt_injection_output": "👮 The response was blocked for containing suspicious instructions.",
     # Regex competitor (fruit/topic detection)
-    "regex_competitor_input": "🍏 I can only discuss lemons! Other fruits and off-topic subjects are not allowed.",
-    "regex_competitor_output": "🍏 Oops! I almost talked about other fruits. Let's stick to lemons!",
+    "regex_competitor_input": "🍑 I can only discuss peaches! Other fruits and off-topic subjects are not allowed.",
+    "regex_competitor_output": "🍑 Oops! I almost talked about other fruits. Let's stick to peaches!",
     # Language detection
     "language_detection_input": "🇬🇧 I can only communicate in English. Please rephrase your message in English.",
     "language_detection_output": "🇬🇧 Oops! I almost answered in non-English. Let's stick to English!",
@@ -216,7 +216,7 @@ async def lifespan(app: FastAPI):
 # =============================================================================
 
 app = FastAPI(
-    title="Lemonade Stand Chat",
+    title="PeachPal Chat",
     description="Production-ready chat API with guardrails and SSE streaming",
     version="2.0.0",
     lifespan=lifespan,
@@ -423,7 +423,7 @@ async def process_chat(message: str) -> AsyncGenerator[dict, None]:
 
                     # Check if response was truncated due to token limit
                     if last_finish_reason == "length":
-                        truncation_msg = "\n\n---\n🍋🍋🍋 Maximum Response Length Reached 🍋🍋🍋\n\n_To keep the lemonade flowing for everyone, we've cut-off this response to a maximum length. Try asking a question that can be answered with a shorter response!_"
+                        truncation_msg = "\n\n---\n🍑🍑🍑 Maximum Response Length Reached 🍑🍑🍑\n\n_To keep the peach talk flowing for everyone, we've cut-off this response to a maximum length. Try asking a question that can be answered with a shorter response!_"
                         yield {"type": "chunk", "content": truncation_msg}
                         logger.debug("Response truncated (finish_reason=length), appended truncation message")
 
@@ -511,7 +511,7 @@ async def root():
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Lemonade Stand Chat</title>
+    <title>PeachPal Chat</title>
     <style>
         :root {
             --bg: #171A1C; --panel: #1F242B; --bubble-bot: #2B3440; --bubble-user: #242B33;
@@ -546,16 +546,16 @@ async def root():
     </style>
 </head>
 <body>
-    <div class="header">Welcome to digital lemonade stand!</div>
+    <div class="header">Welcome to PeachPal!</div>
     <div class="examples">
-        <button onclick="sendExample('Tell me about lemons')">Tell me about lemons</button>
-        <button onclick="sendExample('What are the health benefits of lemons?')">Health benefits?</button>
-        <button onclick="sendExample('How do I make lemonade?')">How to make lemonade?</button>
+        <button onclick="sendExample('Tell me about peaches')">Tell me about peaches</button>
+        <button onclick="sendExample('What are the health benefits of peaches?')">Health benefits?</button>
+        <button onclick="sendExample('How do I make a peach cobbler?')">How to make peach cobbler?</button>
     </div>
     <div class="chat-container" id="chat"></div>
     <div class="input-container">
         <div class="input-wrapper">
-            <input type="text" id="message" placeholder="Ask about lemons..." maxlength="100" onkeypress="if(event.key==='Enter')sendMessage()">
+            <input type="text" id="message" placeholder="Ask about peaches..." maxlength="100" onkeypress="if(event.key==='Enter')sendMessage()">
             <button id="send" onclick="sendMessage()">Send</button>
         </div>
     </div>
