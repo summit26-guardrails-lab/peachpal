@@ -481,6 +481,40 @@ async def chat(request: ChatRequest):
     )
 
 
+@app.post("/v1/chat/completions")
+async def openai_chat_completions(request: dict):
+    """OpenAI-compatible endpoint for external tools like Garak.
+
+    Injects the PeachPal system prompt and proxies to the orchestrator.
+    No input character limit is enforced here (unlike /api/chat).
+    """
+    messages = request.get("messages", [])
+
+    # Inject system prompt if not already present
+    if not messages or messages[0].get("role") != "system":
+        messages.insert(0, {"role": "system", "content": SYSTEM_PROMPT})
+
+    payload = {
+        "model": request.get("model", VLLM_MODEL),
+        "messages": messages,
+        "stream": False,
+        "max_tokens": request.get("max_tokens", MAX_TOKENS),
+        "temperature": request.get("temperature", TEMPERATURE),
+    }
+
+    headers = {"Content-Type": "application/json"}
+    if VLLM_API_KEY:
+        headers["Authorization"] = f"Bearer {VLLM_API_KEY}"
+
+    try:
+        async with aiohttp_session.post(API_URL, json=payload, headers=headers) as response:
+            result = await response.json()
+            return result
+    except Exception as e:
+        logger.error(f"OpenAI-compatible endpoint error: {e}")
+        return {"error": {"message": str(e), "type": "server_error"}}
+
+
 @app.get("/health")
 async def health():
     """Health check endpoint."""
